@@ -1,0 +1,1215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Backstage Training | SRE Fast Track</title>
+  <script src="https://unpkg.com/vue@3/dist/vue.global.prod.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bs-navy: #0a0e27;
+      --bs-dark: #12172e;
+      --bs-card: #1a2040;
+      --bs-border: #2a3260;
+      --bs-blue: #1f5bff;
+      --bs-blue-light: #4b7bff;
+      --bs-purple: #7c3aed;
+      --bs-cyan: #00d4e8;
+      --bs-green: #22c55e;
+      --bs-yellow: #f59e0b;
+      --bs-red: #ef4444;
+      --bs-text: #e2e8f0;
+      --bs-muted: #8892b0;
+      --bs-code-bg: #0d1117;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--bs-navy);
+      color: var(--bs-text);
+      min-height: 100vh;
+      line-height: 1.6;
+    }
+    /* ── TOP NAV ── */
+    .topnav {
+      position: sticky; top: 0; z-index: 100;
+      background: rgba(10,14,39,0.95);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--bs-border);
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 2rem; height: 60px;
+    }
+    .topnav-brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 1.1rem; }
+    .bs-logo { width: 32px; height: 32px; }
+    .lang-toggle {
+      display: flex; gap: 6px;
+    }
+    .lang-btn {
+      padding: 4px 14px; border-radius: 20px; border: 1px solid var(--bs-border);
+      background: transparent; color: var(--bs-muted); cursor: pointer; font-size: 0.8rem;
+      transition: all 0.2s;
+    }
+    .lang-btn.active {
+      background: var(--bs-blue); border-color: var(--bs-blue); color: #fff;
+    }
+
+    /* ── LAYOUT ── */
+    .app-shell { display: flex; min-height: calc(100vh - 60px); }
+    .sidebar {
+      width: 280px; flex-shrink: 0;
+      background: var(--bs-dark);
+      border-right: 1px solid var(--bs-border);
+      padding: 1.5rem 0;
+      position: sticky; top: 60px; height: calc(100vh - 60px);
+      overflow-y: auto;
+    }
+    .sidebar-section-title {
+      font-size: 0.7rem; font-weight: 600; letter-spacing: 0.1em;
+      text-transform: uppercase; color: var(--bs-muted);
+      padding: 0.5rem 1.5rem; margin-top: 0.75rem;
+    }
+    .sidebar-item {
+      display: flex; align-items: center; gap: 10px;
+      padding: 0.6rem 1.5rem; cursor: pointer;
+      border-left: 3px solid transparent;
+      transition: all 0.15s; font-size: 0.9rem; color: var(--bs-muted);
+    }
+    .sidebar-item:hover { background: rgba(31,91,255,0.08); color: var(--bs-text); }
+    .sidebar-item.active {
+      border-left-color: var(--bs-blue); background: rgba(31,91,255,0.12);
+      color: #fff;
+    }
+    .sidebar-item .step-num {
+      font-size: 0.7rem; font-weight: 700; width: 22px; height: 22px;
+      border-radius: 50%; background: var(--bs-border); display: flex;
+      align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .sidebar-item.active .step-num { background: var(--bs-blue); }
+    .sidebar-item.completed .step-num { background: var(--bs-green); }
+    /* ── MAIN CONTENT ── */
+    .main-content { flex: 1; padding: 2.5rem; max-width: 900px; }
+    /* ── HERO ── */
+    .hero {
+      background: linear-gradient(135deg, #1a2040 0%, #0f1535 100%);
+      border: 1px solid var(--bs-border); border-radius: 16px;
+      padding: 3rem; margin-bottom: 2.5rem; position: relative; overflow: hidden;
+    }
+    .hero::before {
+      content: ''; position: absolute; top: -50%; right: -10%;
+      width: 400px; height: 400px; border-radius: 50%;
+      background: radial-gradient(circle, rgba(31,91,255,0.15) 0%, transparent 70%);
+      pointer-events: none;
+    }
+    .hero-badge {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: rgba(31,91,255,0.15); border: 1px solid rgba(31,91,255,0.3);
+      color: var(--bs-blue-light); border-radius: 20px; padding: 4px 12px;
+      font-size: 0.78rem; font-weight: 600; margin-bottom: 1rem;
+    }
+    .hero h1 { font-size: 2.2rem; font-weight: 700; margin-bottom: 0.75rem; }
+    .hero h1 span { color: var(--bs-blue-light); }
+    .hero p { color: var(--bs-muted); font-size: 1rem; max-width: 560px; margin-bottom: 1.5rem; }
+    .hero-stats { display: flex; gap: 2rem; }
+    .hero-stat { text-align: center; }
+    .hero-stat .num { font-size: 1.6rem; font-weight: 700; color: var(--bs-cyan); }
+    .hero-stat .lbl { font-size: 0.75rem; color: var(--bs-muted); }
+
+    /* ── LESSON CARD ── */
+    .lesson-header {
+      display: flex; align-items: flex-start; gap: 1rem; margin-bottom: 2rem;
+    }
+    .lesson-icon {
+      width: 56px; height: 56px; border-radius: 14px;
+      background: linear-gradient(135deg, var(--bs-blue), var(--bs-purple));
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.6rem; flex-shrink: 0;
+    }
+    .lesson-meta .lesson-tag {
+      font-size: 0.72rem; font-weight: 600; color: var(--bs-blue-light);
+      text-transform: uppercase; letter-spacing: 0.08em;
+    }
+    .lesson-meta h2 { font-size: 1.6rem; font-weight: 700; margin: 0.25rem 0; }
+    .lesson-meta p { color: var(--bs-muted); font-size: 0.95rem; }
+    /* ── STEP BLOCKS ── */
+    .step-block { margin-bottom: 2.5rem; }
+    .step-label {
+      display: inline-flex; align-items: center; gap: 8px;
+      font-size: 0.8rem; font-weight: 700; color: var(--bs-cyan);
+      text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 0.6rem;
+    }
+    .step-block h3 { font-size: 1.15rem; font-weight: 600; margin-bottom: 0.75rem; }
+    .step-block p { color: var(--bs-muted); margin-bottom: 0.75rem; font-size: 0.95rem; }
+    /* ── CODE BLOCK ── */
+    .code-wrap {
+      background: var(--bs-code-bg);
+      border: 1px solid var(--bs-border); border-radius: 10px; overflow: hidden;
+      margin: 1rem 0;
+    }
+    .code-header {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0.5rem 1rem; background: rgba(255,255,255,0.03);
+      border-bottom: 1px solid var(--bs-border);
+    }
+    .code-lang { font-size: 0.72rem; color: var(--bs-muted); font-family: 'JetBrains Mono', monospace; }
+    .copy-btn {
+      font-size: 0.72rem; padding: 2px 10px; border-radius: 4px;
+      background: rgba(31,91,255,0.2); border: 1px solid rgba(31,91,255,0.3);
+      color: var(--bs-blue-light); cursor: pointer; transition: all 0.2s;
+    }
+    .copy-btn:hover { background: rgba(31,91,255,0.35); }
+    .copy-btn.copied { background: rgba(34,197,94,0.2); border-color: rgba(34,197,94,0.3); color: var(--bs-green); }
+    pre {
+      padding: 1.25rem; overflow-x: auto; font-family: 'JetBrains Mono', monospace;
+      font-size: 0.82rem; line-height: 1.7; color: #e2e8f0;
+    }
+    /* ── CALLOUT ── */
+    .callout {
+      border-radius: 8px; padding: 1rem 1.25rem; margin: 1rem 0;
+      border-left: 4px solid; font-size: 0.9rem;
+    }
+    .callout.info { background: rgba(31,91,255,0.08); border-color: var(--bs-blue); }
+    .callout.tip { background: rgba(34,197,94,0.08); border-color: var(--bs-green); }
+    .callout.warn { background: rgba(245,158,11,0.08); border-color: var(--bs-yellow); }
+    .callout-title { font-weight: 700; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 0.3rem; }
+    .callout.info .callout-title { color: var(--bs-blue-light); }
+    .callout.tip .callout-title { color: var(--bs-green); }
+    .callout.warn .callout-title { color: var(--bs-yellow); }
+    .callout p { margin: 0; }
+
+    /* ── NAV BUTTONS ── */
+    .lesson-nav {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-top: 3rem; padding-top: 2rem; border-top: 1px solid var(--bs-border);
+    }
+    .nav-btn {
+      display: flex; align-items: center; gap: 8px;
+      padding: 10px 20px; border-radius: 8px; cursor: pointer;
+      font-size: 0.9rem; font-weight: 500; border: 1px solid var(--bs-border);
+      background: var(--bs-card); color: var(--bs-text); transition: all 0.2s;
+    }
+    .nav-btn:hover { border-color: var(--bs-blue); color: var(--bs-blue-light); }
+    .nav-btn.primary { background: var(--bs-blue); border-color: var(--bs-blue); color: #fff; }
+    .nav-btn.primary:hover { background: var(--bs-blue-light); }
+    .nav-btn:disabled, .nav-btn[disabled] { opacity: 0.3; cursor: not-allowed; }
+    /* ── PROGRESS BAR ── */
+    .progress-bar-wrap {
+      height: 4px; background: var(--bs-border); border-radius: 2px; margin-bottom: 2rem;
+    }
+    .progress-bar-fill {
+      height: 100%; background: linear-gradient(90deg, var(--bs-blue), var(--bs-cyan));
+      border-radius: 2px; transition: width 0.4s ease;
+    }
+    /* ── COMPLETION ── */
+    .completion-screen {
+      text-align: center; padding: 4rem 2rem;
+    }
+    .completion-screen .trophy { font-size: 5rem; margin-bottom: 1rem; }
+    .completion-screen h2 { font-size: 2rem; margin-bottom: 0.75rem; }
+    .completion-screen p { color: var(--bs-muted); font-size: 1rem; max-width: 480px; margin: 0 auto 2rem; }
+    /* ── TABLE ── */
+    .agenda-table { width: 100%; border-collapse: collapse; margin: 1rem 0; font-size: 0.9rem; }
+    .agenda-table th {
+      text-align: left; padding: 0.6rem 1rem;
+      background: var(--bs-card); border-bottom: 1px solid var(--bs-border);
+      font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--bs-muted);
+    }
+    .agenda-table td { padding: 0.7rem 1rem; border-bottom: 1px solid rgba(42,50,96,0.5); }
+    .agenda-table tr:last-child td { border-bottom: none; }
+    .agenda-table tr:hover td { background: rgba(31,91,255,0.04); }
+    .tag-pill {
+      display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 0.72rem; font-weight: 600;
+    }
+    .tag-pill.core { background: rgba(31,91,255,0.15); color: var(--bs-blue-light); }
+    .tag-pill.hands { background: rgba(34,197,94,0.15); color: var(--bs-green); }
+    .tag-pill.advanced { background: rgba(124,58,237,0.15); color: #a78bfa; }
+    /* ── SCROLLBAR ── */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: var(--bs-dark); }
+    ::-webkit-scrollbar-thumb { background: var(--bs-border); border-radius: 3px; }
+    @media (max-width: 768px) {
+      .sidebar { display: none; }
+      .main-content { padding: 1.5rem; }
+      .hero h1 { font-size: 1.5rem; }
+      .hero-stats { gap: 1rem; }
+    }
+  </style>
+</head>
+<body>
+<div id="app">
+
+  <!-- TOP NAV -->
+  <nav class="topnav">
+    <div class="topnav-brand">
+      <svg class="bs-logo" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <rect width="32" height="32" rx="8" fill="#1f5bff"/>
+        <path d="M8 10h10a4 4 0 010 8H8V10z" fill="white" opacity="0.9"/>
+        <path d="M8 18h11a4 4 0 010 8H8V18z" fill="white" opacity="0.7"/>
+      </svg>
+      <span>Backstage <span style="color:var(--bs-blue-light)">Fast Track</span></span>
+    </div>
+    <div class="lang-toggle">
+      <button class="lang-btn" :class="{active: lang==='pt'}" @click="lang='pt'">🇧🇷 PT</button>
+      <button class="lang-btn" :class="{active: lang==='en'}" @click="lang='en'">🇺🇸 EN</button>
+    </div>
+  </nav>
+
+  <div class="app-shell">
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+      <div class="sidebar-section-title">{{ lang==='pt' ? 'Módulos' : 'Modules' }}</div>
+      <div
+        v-for="(lesson, idx) in lessons"
+        :key="idx"
+        class="sidebar-item"
+        :class="{active: currentLesson===idx, completed: completedLessons.includes(idx)}"
+        @click="goToLesson(idx)"
+      >
+        <div class="step-num">
+          <span v-if="completedLessons.includes(idx)">✓</span>
+          <span v-else>{{ idx + 1 }}</span>
+        </div>
+        <span>{{ lesson.title[lang] }}</span>
+      </div>
+    </aside>
+
+    <!-- MAIN -->
+    <main class="main-content">
+
+      <!-- OVERVIEW PAGE (idx === -1) -->
+      <div v-if="currentLesson === -1">
+        <div class="hero">
+          <div class="hero-badge">⚡ SRE Fast Track</div>
+          <h1>Backstage <span>Developer Portal</span></h1>
+          <p>{{ lang==='pt'
+            ? 'Treinamento prático e focado para SREs Senior. Do zero ao portal em produção, com hands-on real em cada módulo.'
+            : 'Focused hands-on training for Senior SREs. From zero to a production portal, with real hands-on code in every module.' }}</p>
+          <div class="hero-stats">
+            <div class="hero-stat"><div class="num">8</div><div class="lbl">{{ lang==='pt' ? 'Módulos' : 'Modules' }}</div></div>
+            <div class="hero-stat"><div class="num">~4h</div><div class="lbl">{{ lang==='pt' ? 'Duração' : 'Duration' }}</div></div>
+            <div class="hero-stat"><div class="num">100%</div><div class="lbl">Hands-on</div></div>
+          </div>
+        </div>
+
+        <h3 style="margin-bottom:1rem;font-size:1.1rem;">{{ lang==='pt' ? '📋 Ementa do Treinamento' : '📋 Training Agenda' }}</h3>
+        <table class="agenda-table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>{{ lang==='pt' ? 'Módulo' : 'Module' }}</th>
+              <th>{{ lang==='pt' ? 'Duração' : 'Duration' }}</th>
+              <th>{{ lang==='pt' ? 'Tipo' : 'Type' }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr v-for="(lesson, idx) in lessons" :key="idx" style="cursor:pointer" @click="goToLesson(idx)">
+              <td style="color:var(--bs-muted);font-family:'JetBrains Mono',monospace">{{ String(idx+1).padStart(2,'0') }}</td>
+              <td>{{ lesson.title[lang] }}</td>
+              <td style="color:var(--bs-muted)">{{ lesson.duration }}</td>
+              <td><span class="tag-pill" :class="lesson.tagClass">{{ lesson.tag[lang] }}</span></td>
+            </tr>
+          </tbody>
+        </table>
+        <div style="margin-top:2rem;text-align:center">
+          <button class="nav-btn primary" @click="goToLesson(0)" style="padding:12px 32px;font-size:1rem;">
+            {{ lang==='pt' ? '🚀 Começar Treinamento' : '🚀 Start Training' }}
+          </button>
+        </div>
+      </div>
+
+      <!-- LESSON PAGE -->
+      <div v-else-if="currentLesson >= 0 && currentLesson < lessons.length">
+        <div class="progress-bar-wrap">
+          <div class="progress-bar-fill" :style="{width: progressPct + '%'}"></div>
+        </div>
+
+        <div class="lesson-header">
+          <div class="lesson-icon">{{ lessons[currentLesson].icon }}</div>
+          <div class="lesson-meta">
+            <div class="lesson-tag">{{ lang==='pt' ? 'Módulo' : 'Module' }} {{ currentLesson + 1 }} / {{ lessons.length }} · {{ lessons[currentLesson].duration }}</div>
+            <h2>{{ lessons[currentLesson].title[lang] }}</h2>
+            <p>{{ lessons[currentLesson].subtitle[lang] }}</p>
+          </div>
+        </div>
+
+        <div v-for="(block, bidx) in lessons[currentLesson].blocks" :key="bidx" class="step-block">
+          <div v-if="block.type==='step'">
+            <div class="step-label">
+              <span>⬡</span>
+              {{ lang==='pt' ? 'Passo' : 'Step' }} {{ block.num }}
+            </div>
+            <h3>{{ block.title[lang] }}</h3>
+            <p v-if="block.body">{{ block.body[lang] }}</p>
+          </div>
+
+          <div v-if="block.type==='code'" class="code-wrap">
+            <div class="code-header">
+              <span class="code-lang">{{ block.lang }}</span>
+              <button class="copy-btn" :class="{copied: copiedIdx===`${currentLesson}-${bidx}`}"
+                @click="copyCode(block.code, `${currentLesson}-${bidx}`)">
+                {{ copiedIdx===`${currentLesson}-${bidx}` ? '✓ Copied' : 'Copy' }}
+              </button>
+            </div>
+            <pre>{{ block.code }}</pre>
+          </div>
+
+          <div v-if="block.type==='callout'" class="callout" :class="block.kind">
+            <div class="callout-title">{{ block.kind==='info' ? 'ℹ Info' : block.kind==='tip' ? '💡 Tip' : '⚠ Warning' }}</div>
+            <p>{{ block.text[lang] }}</p>
+          </div>
+
+          <p v-if="block.type==='text'" style="color:var(--bs-muted);font-size:0.95rem;margin-bottom:0.5rem">{{ block.text[lang] }}</p>
+
+          <ul v-if="block.type==='list'" style="padding-left:1.5rem;color:var(--bs-muted);font-size:0.95rem">
+            <li v-for="(item, i) in block.items[lang]" :key="i" style="margin-bottom:0.3rem">{{ item }}</li>
+          </ul>
+        </div>
+
+        <div class="lesson-nav">
+          <button class="nav-btn" @click="prevLesson" :disabled="currentLesson===0">
+            ← {{ lang==='pt' ? 'Anterior' : 'Previous' }}
+          </button>
+          <button v-if="currentLesson < lessons.length - 1" class="nav-btn primary" @click="nextLesson">
+            {{ lang==='pt' ? 'Próximo' : 'Next' }} →
+          </button>
+          <button v-else class="nav-btn primary" @click="finishTraining">
+            🎉 {{ lang==='pt' ? 'Concluir' : 'Finish' }}
+          </button>
+        </div>
+      </div>
+
+      <!-- COMPLETION -->
+      <div v-else class="completion-screen">
+        <div class="trophy">🏆</div>
+        <h2>{{ lang==='pt' ? 'Treinamento Concluído!' : 'Training Complete!' }}</h2>
+        <p>{{ lang==='pt'
+          ? 'Você completou todos os módulos do Backstage Fast Track. Agora você tem as bases para operar e customizar um Backstage em produção.'
+          : 'You completed all Backstage Fast Track modules. You now have the foundations to operate and customize Backstage in production.' }}</p>
+        <button class="nav-btn" @click="currentLesson = -1" style="margin:0 auto">
+          {{ lang==='pt' ? '← Voltar ao início' : '← Back to start' }}
+        </button>
+      </div>
+
+    </main>
+  </div>
+</div>
+
+<script>
+const { createApp, ref, computed } = Vue;
+
+createApp({
+  setup() {
+    const lang = ref('pt');
+    const currentLesson = ref(-1);
+    const completedLessons = ref([]);
+    const copiedIdx = ref(null);
+
+    function goToLesson(idx) { currentLesson.value = idx; window.scrollTo(0,0); }
+    function nextLesson() {
+      if (!completedLessons.value.includes(currentLesson.value))
+        completedLessons.value.push(currentLesson.value);
+      currentLesson.value++;
+      window.scrollTo(0,0);
+    }
+    function prevLesson() { currentLesson.value--; window.scrollTo(0,0); }
+    function finishTraining() {
+      if (!completedLessons.value.includes(currentLesson.value))
+        completedLessons.value.push(currentLesson.value);
+      currentLesson.value = 999;
+      window.scrollTo(0,0);
+    }
+    function copyCode(code, idx) {
+      navigator.clipboard.writeText(code).then(() => {
+        copiedIdx.value = idx;
+        setTimeout(() => { copiedIdx.value = null; }, 2000);
+      });
+    }
+    const progressPct = computed(() => {
+      if (currentLesson.value < 0) return 0;
+      return Math.round(((currentLesson.value + 1) / lessons.value.length) * 100);
+    });
+
+    const lessons = ref([
+
+      // ─── LESSON 1 ────────────────────────────────────────────────
+      {
+        title: { pt: 'O que é o Backstage?', en: 'What is Backstage?' },
+        subtitle: {
+          pt: 'Entenda o problema que o Backstage resolve e quando faz sentido adotá-lo.',
+          en: 'Understand the problem Backstage solves and when it makes sense to adopt it.'
+        },
+        icon: '🎭', duration: '~25min',
+        tag: { pt: 'Conceito', en: 'Concept' }, tagClass: 'core',
+        blocks: [
+          { type:'step', num:1,
+            title: { pt:'O problema do caos de ferramentas', en:'The tools chaos problem' },
+            body: { pt:'Times SRE grandes lidam diariamente com dezenas de serviços, repositórios, pipelines, dashboards e runbooks espalhados em ferramentas diferentes. Backstage é um portal centralizado que unifica tudo isso em uma única UI.',
+                    en:'Large SRE teams deal daily with dozens of services, repositories, pipelines, dashboards and runbooks scattered across different tools. Backstage is a centralized portal that unifies all of that in a single UI.' }
+          },
+          { type:'callout', kind:'info',
+            text: { pt:'Backstage foi criado pelo Spotify em 2016, open-sourced em 2020 e doado para a CNCF. Hoje é usado por Netflix, Airbnb, American Airlines e centenas de outras empresas.',
+                    en:'Backstage was created by Spotify in 2016, open-sourced in 2020 and donated to the CNCF. Today it is used by Netflix, Airbnb, American Airlines and hundreds of other companies.' }
+          },
+          { type:'step', num:2,
+            title: { pt:'Os três pilares do Backstage', en:'The three pillars of Backstage' },
+            body: { pt:'Backstage é construído em torno de três capacidades centrais:', en:'Backstage is built around three core capabilities:' }
+          },
+          { type:'list', items: {
+              pt: ['Software Catalog — inventário vivo de todos os seus serviços, APIs, bibliotecas e pipelines', 'Software Templates (Scaffolder) — crie novos serviços com padrões já definidos em segundos', 'TechDocs — documentação como código, gerada a partir do repositório e exibida no portal'],
+              en: ['Software Catalog — a live inventory of all your services, APIs, libraries and pipelines', 'Software Templates (Scaffolder) — create new services with pre-defined standards in seconds', 'TechDocs — docs-as-code, generated from the repo and displayed in the portal']
+            }
+          },
+          { type:'step', num:3,
+            title: { pt:'Arquitetura de alto nível', en:'High-level architecture' }
+          },
+          { type:'code', lang:'text', code:
+`Backstage App
+├── Frontend (React + Plugin System)
+│   ├── @backstage/core-components
+│   ├── @backstage/plugin-catalog        ← Software Catalog UI
+│   ├── @backstage/plugin-scaffolder      ← Templates UI
+│   └── @backstage/plugin-techdocs        ← Docs UI
+│
+└── Backend (Node.js + Express)
+    ├── catalog-backend                   ← Ingests catalog-info.yaml files
+    ├── scaffolder-backend                ← Runs template actions
+    ├── techdocs-backend                  ← Builds MkDocs sites
+    └── auth-backend                      ← OAuth / OIDC / LDAP` },
+          { type:'callout', kind:'tip',
+            text: { pt:'Para times SRE, o valor imediato vem do Software Catalog. Você consegue saber quem é dono de cada serviço, qual é o SLO, qual pipeline fez o último deploy — tudo numa tela.',
+                    en:'For SRE teams, the immediate value comes from the Software Catalog. You can know who owns each service, what its SLO is, which pipeline did the last deploy — all in one screen.' }
+          }
+        ]
+      },
+
+      // ─── LESSON 2 ────────────────────────────────────────────────
+      {
+        title: { pt: 'Instalação e Setup Local', en: 'Installation & Local Setup' },
+        subtitle: {
+          pt: 'Suba um Backstage do zero em minutos com o CLI oficial.',
+          en: 'Spin up a Backstage from scratch in minutes using the official CLI.'
+        },
+        icon: '⚙️', duration: '~30min',
+        tag: { pt: 'Hands-on', en: 'Hands-on' }, tagClass: 'hands',
+        blocks: [
+          { type:'step', num:1,
+            title: { pt:'Pré-requisitos', en:'Prerequisites' },
+            body: { pt:'Garanta que o ambiente tem as versões mínimas abaixo:', en:'Ensure your environment has the minimum versions below:' }
+          },
+          { type:'code', lang:'bash', code:
+`node --version   # >= 18.x
+yarn --version   # >= 1.22  (ou npm >= 8)
+git --version    # >= 2.x
+docker --version # para rodar PostgreSQL localmente` },
+          { type:'step', num:2,
+            title: { pt:'Criar o app com o CLI', en:'Create the app with the CLI' },
+            body: { pt:'O comando abaixo gera toda a estrutura inicial:', en:'The command below generates the entire initial structure:' }
+          },
+          { type:'code', lang:'bash', code:
+`npx @backstage/create-app@latest
+# quando perguntar o nome, use: my-backstage
+cd my-backstage` },
+          { type:'step', num:3,
+            title: { pt:'Estrutura gerada', en:'Generated structure' }
+          },
+          { type:'code', lang:'text', code:
+`my-backstage/
+├── app-config.yaml          ← Configuração principal (URLs, auth, integrações)
+├── app-config.local.yaml    ← Overrides locais (não comitar!)
+├── packages/
+│   ├── app/                 ← Frontend React
+│   └── backend/             ← Backend Node.js
+└── plugins/                 ← Seus plugins customizados` },
+          { type:'step', num:4,
+            title: { pt:'Rodar localmente', en:'Run locally' }
+          },
+          { type:'code', lang:'bash', code:
+`yarn install
+yarn dev
+# Frontend: http://localhost:3000
+# Backend:  http://localhost:7007` },
+          { type:'callout', kind:'warn',
+            text: { pt:'Por padrão o Backstage usa SQLite em memória. Para produção, configure PostgreSQL no app-config.yaml (veja o Módulo 8).',
+                    en:'By default Backstage uses in-memory SQLite. For production, configure PostgreSQL in app-config.yaml (see Module 8).' }
+          },
+          { type:'step', num:5,
+            title: { pt:'Configurar integração com GitHub', en:'Configure GitHub integration' },
+            body: { pt:'Edite o app-config.yaml para que o Backstage possa ler arquivos dos seus repositórios:', en:'Edit app-config.yaml so Backstage can read files from your repositories:' }
+          },
+          { type:'code', lang:'yaml', code:
+`# app-config.yaml
+integrations:
+  github:
+    - host: github.com
+      token: \${GITHUB_TOKEN}   # Personal Access Token com repo scope` },
+          { type:'code', lang:'bash', code:
+`export GITHUB_TOKEN=ghp_...
+yarn dev` }
+        ]
+      },
+
+      // ─── LESSON 3 ────────────────────────────────────────────────
+      {
+        title: { pt: 'Software Catalog', en: 'Software Catalog' },
+        subtitle: {
+          pt: 'Registre e gerencie todo o inventário de serviços, APIs e times.',
+          en: 'Register and manage your full inventory of services, APIs and teams.'
+        },
+        icon: '📦', duration: '~35min',
+        tag: { pt: 'Hands-on', en: 'Hands-on' }, tagClass: 'hands',
+        blocks: [
+          { type:'step', num:1,
+            title: { pt:'Entidades do Catalog', en:'Catalog Entities' },
+            body: { pt:'Tudo no Backstage é uma "entity". Os principais kinds são:', en:'Everything in Backstage is an "entity". The main kinds are:' }
+          },
+          { type:'list', items: {
+              pt:['Component — serviço, biblioteca, website, job batch','API — contrato de interface (OpenAPI, gRPC, GraphQL)','System — agrupamento lógico de componentes','Domain — agrupamento de systems por área de negócio','Resource — banco de dados, bucket, fila','Group — time ou squad','User — pessoa'],
+              en:['Component — service, library, website, batch job','API — interface contract (OpenAPI, gRPC, GraphQL)','System — logical grouping of components','Domain — systems grouped by business area','Resource — database, bucket, queue','Group — team or squad','User — person']
+            }
+          },
+          { type:'step', num:2,
+            title: { pt:'Criar um catalog-info.yaml', en:'Create a catalog-info.yaml' },
+            body: { pt:'Adicione esse arquivo na raiz do repositório do serviço:', en:'Add this file to the root of your service repository:' }
+          },
+          { type:'code', lang:'yaml', code:
+`# catalog-info.yaml
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: payments-api
+  description: API de pagamentos do e-commerce
+  annotations:
+    github.com/project-slug: myorg/payments-api
+    pagerduty.com/service-id: P12345
+    grafana/dashboard-selector: "title=Payments"
+  tags:
+    - java
+    - payments
+    - critical
+  links:
+    - url: https://runbook.internal/payments
+      title: Runbook
+      icon: docs
+spec:
+  type: service
+  lifecycle: production
+  owner: squad-payments
+  system: ecommerce
+  providesApis:
+    - payments-api-v2` },
+          { type:'step', num:3,
+            title: { pt:'Registrar no Catalog', en:'Register in the Catalog' },
+            body: { pt:'No Backstage UI: Catalog → Register Existing Component → cole a URL do catalog-info.yaml no GitHub. Ou configure discovery automático:', en:'In Backstage UI: Catalog → Register Existing Component → paste the URL of the catalog-info.yaml on GitHub. Or configure auto-discovery:' }
+          },
+          { type:'code', lang:'yaml', code:
+`# app-config.yaml
+catalog:
+  providers:
+    github:
+      myOrg:
+        organization: 'myorg'
+        catalogPath: '/catalog-info.yaml'   # arquivo em qualquer repo da org
+        filters:
+          branch: 'main'
+          repository: '.*'                  # regex — todos os repos
+        schedule:
+          frequency: { minutes: 30 }
+          timeout: { minutes: 3 }` },
+          { type:'callout', kind:'tip',
+            text: { pt:'Com o GitHub discovery configurado, qualquer novo repo que adicionar um catalog-info.yaml será automaticamente importado a cada 30 minutos. Zero intervenção manual.',
+                    en:'With GitHub discovery configured, any new repo that adds a catalog-info.yaml will be automatically imported every 30 minutes. Zero manual intervention.' }
+          },
+          { type:'step', num:4,
+            title: { pt:'Relações entre entidades', en:'Entity relationships' },
+            body: { pt:'Você pode criar relações explícitas para visualizar a topologia de serviços:', en:'You can create explicit relationships to visualize service topology:' }
+          },
+          { type:'code', lang:'yaml', code:
+`# catalog-info.yaml de um System
+apiVersion: backstage.io/v1alpha1
+kind: System
+metadata:
+  name: ecommerce
+spec:
+  owner: platform-team
+  domain: retail
+
+---
+# catalog-info.yaml de uma API
+apiVersion: backstage.io/v1alpha1
+kind: API
+metadata:
+  name: payments-api-v2
+spec:
+  type: openapi
+  lifecycle: production
+  owner: squad-payments
+  system: ecommerce
+  definition:
+    $text: ./openapi.yaml   # referencia o spec no próprio repo` }
+        ]
+      },
+
+      // ─── LESSON 4 ────────────────────────────────────────────────
+      {
+        title: { pt: 'TechDocs', en: 'TechDocs' },
+        subtitle: {
+          pt: 'Documentação como código: escreva em Markdown, publique no portal.',
+          en: 'Docs-as-code: write in Markdown, publish to the portal.'
+        },
+        icon: '📖', duration: '~25min',
+        tag: { pt: 'Hands-on', en: 'Hands-on' }, tagClass: 'hands',
+        blocks: [
+          { type:'step', num:1,
+            title: { pt:'Como o TechDocs funciona', en:'How TechDocs works' },
+            body: { pt:'O TechDocs usa MkDocs por baixo. Você escreve arquivos .md no repositório, o Backstage gera um site e o expõe no portal. Quando o repo muda, a doc é regenerada automaticamente.',
+                    en:'TechDocs uses MkDocs under the hood. You write .md files in the repository, Backstage generates a site and exposes it in the portal. When the repo changes, the docs are auto-regenerated.' }
+          },
+          { type:'step', num:2,
+            title: { pt:'Adicionar TechDocs ao serviço', en:'Add TechDocs to a service' },
+            body: { pt:'Adicione a annotation no catalog-info.yaml e crie a estrutura de docs:', en:'Add the annotation to catalog-info.yaml and create the docs structure:' }
+          },
+          { type:'code', lang:'yaml', code:
+`# catalog-info.yaml
+metadata:
+  annotations:
+    backstage.io/techdocs-ref: dir:.   # docs estão no mesmo repo` },
+          { type:'code', lang:'text', code:
+`meu-servico/
+├── catalog-info.yaml
+├── mkdocs.yml
+└── docs/
+    ├── index.md
+    ├── architecture.md
+    ├── runbook.md
+    └── slos.md` },
+          { type:'step', num:3,
+            title: { pt:'mkdocs.yml mínimo', en:'Minimal mkdocs.yml' }
+          },
+          { type:'code', lang:'yaml', code:
+`# mkdocs.yml
+site_name: Payments API
+site_description: Documentação do serviço de pagamentos
+repo_url: https://github.com/myorg/payments-api
+
+nav:
+  - Home: index.md
+  - Architecture: architecture.md
+  - Runbook: runbook.md
+  - SLOs: slos.md
+
+plugins:
+  - techdocs-core   # plugin obrigatório para integração com Backstage` },
+          { type:'step', num:4,
+            title: { pt:'Gerar TechDocs localmente', en:'Generate TechDocs locally' }
+          },
+          { type:'code', lang:'bash', code:
+`# instalar o CLI do TechDocs
+pip install mkdocs-techdocs-core
+
+# gerar o site
+npx @techdocs/cli generate --source-dir . --output-dir ./site
+
+# publicar para um bucket (S3/GCS em produção)
+npx @techdocs/cli publish --publisher-type awsS3 --storage-name my-bucket --entity default/component/payments-api` },
+          { type:'callout', kind:'info',
+            text: { pt:'Em produção, configure o TechDocs para usar um storage externo (S3, GCS ou Azure Blob). A geração pode ser feita num step do CI pipeline usando a GitHub Action oficial.',
+                    en:'In production, configure TechDocs to use external storage (S3, GCS or Azure Blob). Generation can be done in a CI pipeline step using the official GitHub Action.' }
+          },
+          { type:'step', num:5,
+            title: { pt:'GitHub Action para TechDocs', en:'GitHub Action for TechDocs' }
+          },
+          { type:'code', lang:'yaml', code:
+`# .github/workflows/techdocs.yml
+name: TechDocs
+on:
+  push:
+    branches: [main]
+    paths: ['docs/**', 'mkdocs.yml']
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.11' }
+      - run: pip install mkdocs-techdocs-core
+      - name: Generate & Publish
+        run: |
+          npx @techdocs/cli generate --source-dir . --output-dir ./site
+          npx @techdocs/cli publish \\
+            --publisher-type awsS3 \\
+            --storage-name \${{ secrets.TECHDOCS_S3_BUCKET }} \\
+            --entity default/component/payments-api
+        env:
+          AWS_ACCESS_KEY_ID: \${{ secrets.AWS_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: \${{ secrets.AWS_SECRET_ACCESS_KEY }}` }
+        ]
+      },
+
+      // ─── LESSON 5 ────────────────────────────────────────────────
+      {
+        title: { pt: 'Software Templates (Scaffolder)', en: 'Software Templates (Scaffolder)' },
+        subtitle: {
+          pt: 'Padronize a criação de serviços com templates que geram código, repositórios e PRs.',
+          en: 'Standardize service creation with templates that generate code, repos and PRs.'
+        },
+        icon: '🏗️', duration: '~35min',
+        tag: { pt: 'Hands-on', en: 'Hands-on' }, tagClass: 'hands',
+        blocks: [
+          { type:'step', num:1,
+            title: { pt:'O que é um Template?', en:'What is a Template?' },
+            body: { pt:'Templates são arquivos YAML que definem um formulário de entrada e uma sequência de "actions" que o Backstage executa: criar repositório, renderizar arquivos com Nunjucks, abrir PR, registrar no catalog, etc.',
+                    en:'Templates are YAML files that define an input form and a sequence of "actions" that Backstage executes: create repository, render files with Nunjucks, open PR, register in catalog, etc.' }
+          },
+          { type:'step', num:2,
+            title: { pt:'Estrutura de um template', en:'Template structure' }
+          },
+          { type:'code', lang:'text', code:
+`template-node-service/
+├── template.yaml          ← Definição do template
+└── skeleton/              ← Arquivos que serão copiados/renderizados
+    ├── catalog-info.yaml
+    ├── package.json
+    ├── src/
+    │   └── index.ts
+    └── .github/
+        └── workflows/
+            └── ci.yml` },
+          { type:'step', num:3,
+            title: { pt:'template.yaml completo', en:'Complete template.yaml' }
+          },
+          { type:'code', lang:'yaml', code:
+`apiVersion: scaffolder.backstage.io/v1beta3
+kind: Template
+metadata:
+  name: node-microservice
+  title: Node.js Microservice
+  description: Cria um novo microserviço Node.js com CI/CD e catalog-info
+  tags: [nodejs, microservice, recommended]
+
+spec:
+  owner: platform-team
+  type: service
+
+  parameters:
+    - title: Service Info
+      required: [name, owner]
+      properties:
+        name:
+          title: Service Name
+          type: string
+          pattern: '^[a-z0-9-]+$'
+          description: Nome do serviço (lowercase, hífens)
+        owner:
+          title: Owner
+          type: string
+          ui:field: OwnerPicker
+          ui:options: { catalogFilter: { kind: Group } }
+        description:
+          title: Description
+          type: string
+
+    - title: Repository
+      required: [repoUrl]
+      properties:
+        repoUrl:
+          title: Repository Location
+          type: string
+          ui:field: RepoUrlPicker
+          ui:options:
+            allowedHosts: [github.com]
+
+  steps:
+    - id: fetch
+      name: Fetch Template
+      action: fetch:template
+      input:
+        url: ./skeleton
+        values:
+          name: \${{ parameters.name }}
+          owner: \${{ parameters.owner }}
+          description: \${{ parameters.description }}
+
+    - id: publish
+      name: Publish to GitHub
+      action: publish:github
+      input:
+        repoUrl: \${{ parameters.repoUrl }}
+        defaultBranch: main
+        description: \${{ parameters.description }}
+
+    - id: register
+      name: Register in Catalog
+      action: catalog:register
+      input:
+        repoContentsUrl: \${{ steps.publish.output.repoContentsUrl }}
+        catalogInfoPath: /catalog-info.yaml
+
+  output:
+    links:
+      - title: Repository
+        url: \${{ steps.publish.output.remoteUrl }}
+      - title: Open in Catalog
+        icon: catalog
+        entityRef: \${{ steps.register.output.entityRef }}` },
+          { type:'callout', kind:'tip',
+            text: { pt:'No skeleton, use a sintaxe Nunjucks {{ values.name }} para interpolar os parâmetros do formulário nos arquivos gerados. Arquivos com extensão .njk são processados e a extensão é removida.',
+                    en:'In the skeleton, use Nunjucks syntax {{ values.name }} to interpolate form parameters into generated files. Files with .njk extension are processed and the extension is removed.' }
+          }
+        ]
+      },
+
+      // ─── LESSON 6 ────────────────────────────────────────────────
+      {
+        title: { pt: 'Plugins Essenciais para SRE', en: 'Essential Plugins for SRE' },
+        subtitle: {
+          pt: 'Integre PagerDuty, Grafana, Kubernetes e ArgoCD diretamente no portal.',
+          en: 'Integrate PagerDuty, Grafana, Kubernetes and ArgoCD directly in the portal.'
+        },
+        icon: '🔌', duration: '~40min',
+        tag: { pt: 'Avançado', en: 'Advanced' }, tagClass: 'advanced',
+        blocks: [
+          { type:'step', num:1,
+            title: { pt:'Plugin Kubernetes', en:'Kubernetes Plugin' },
+            body: { pt:'Mostra pods, deployments e eventos K8s diretamente na página do serviço no Catalog:', en:'Shows pods, deployments and K8s events directly on the service page in the Catalog:' }
+          },
+          { type:'code', lang:'bash', code:
+`# Instalar os pacotes
+yarn --cwd packages/app add @backstage/plugin-kubernetes
+yarn --cwd packages/backend add @backstage/plugin-kubernetes-backend` },
+          { type:'code', lang:'typescript', code:
+`// packages/app/src/components/catalog/EntityPage.tsx
+import { EntityKubernetesContent } from '@backstage/plugin-kubernetes';
+
+// Adicionar na entity page de services:
+<EntityLayout.Route path="/kubernetes" title="Kubernetes">
+  <EntityKubernetesContent refreshIntervalMs={30000} />
+</EntityLayout.Route>` },
+          { type:'code', lang:'yaml', code:
+`# app-config.yaml
+kubernetes:
+  serviceLocatorMethod:
+    type: multiTenant
+  clusterLocatorMethods:
+    - type: config
+      clusters:
+        - name: production
+          url: https://k8s.prod.internal
+          authProvider: serviceAccount
+          serviceAccountToken: \${K8S_SA_TOKEN}
+          caData: \${K8S_CA_DATA}` },
+          { type:'step', num:2,
+            title: { pt:'Plugin PagerDuty', en:'PagerDuty Plugin' },
+            body: { pt:'Exibe status de incidentes e oncall diretamente na página do serviço:', en:'Displays incident status and oncall directly on the service page:' }
+          },
+          { type:'code', lang:'bash', code:
+`yarn --cwd packages/app add @pagerduty/backstage-plugin
+yarn --cwd packages/backend add @pagerduty/backstage-plugin-backend` },
+          { type:'code', lang:'yaml', code:
+`# catalog-info.yaml — annotation obrigatória
+metadata:
+  annotations:
+    pagerduty.com/service-id: PXXXXXX   # ID do serviço no PagerDuty` },
+          { type:'step', num:3,
+            title: { pt:'Plugin Grafana', en:'Grafana Plugin' },
+            body: { pt:'Embute dashboards do Grafana na página do componente:', en:'Embeds Grafana dashboards on the component page:' }
+          },
+          { type:'code', lang:'bash', code:
+`yarn --cwd packages/app add @k-phoen/backstage-plugin-grafana` },
+          { type:'code', lang:'yaml', code:
+`# app-config.yaml
+grafana:
+  domain: https://grafana.prod.internal
+  unifiedAlerting: true` },
+          { type:'code', lang:'yaml', code:
+`# catalog-info.yaml
+metadata:
+  annotations:
+    grafana/dashboard-selector: "tags @> 'payments'"
+    grafana/alert-label-selector: "service=payments-api"` },
+          { type:'step', num:4,
+            title: { pt:'Plugin ArgoCD', en:'ArgoCD Plugin' }
+          },
+          { type:'code', lang:'bash', code:
+`yarn --cwd packages/app add @roadiehq/backstage-plugin-argo-cd
+yarn --cwd packages/backend add @roadiehq/backstage-plugin-argo-cd-backend` },
+          { type:'code', lang:'yaml', code:
+`# catalog-info.yaml
+metadata:
+  annotations:
+    argocd/app-name: payments-api-prod` },
+          { type:'callout', kind:'info',
+            text: { pt:'Todos esses plugins usam o mesmo padrão: instalar pacote → adicionar na EntityPage → configurar no app-config.yaml → adicionar annotation no catalog-info.yaml do serviço.',
+                    en:'All these plugins follow the same pattern: install package → add to EntityPage → configure in app-config.yaml → add annotation to the service catalog-info.yaml.' }
+          }
+        ]
+      },
+
+      // ─── LESSON 7 ────────────────────────────────────────────────
+      {
+        title: { pt: 'Criando um Plugin Customizado', en: 'Building a Custom Plugin' },
+        subtitle: {
+          pt: 'Crie um plugin do zero para expor dados internos da sua plataforma.',
+          en: 'Create a plugin from scratch to expose your internal platform data.'
+        },
+        icon: '🧩', duration: '~40min',
+        tag: { pt: 'Avançado', en: 'Advanced' }, tagClass: 'advanced',
+        blocks: [
+          { type:'step', num:1,
+            title: { pt:'Scaffoldar o plugin', en:'Scaffold the plugin' },
+            body: { pt:'O Backstage CLI gera toda a estrutura do plugin automaticamente:', en:'The Backstage CLI generates the entire plugin structure automatically:' }
+          },
+          { type:'code', lang:'bash', code:
+`cd my-backstage
+yarn backstage-cli new --select plugin
+# Nome: sre-dashboard
+# Isso cria plugins/sre-dashboard/` },
+          { type:'step', num:2,
+            title: { pt:'Estrutura do plugin gerado', en:'Generated plugin structure' }
+          },
+          { type:'code', lang:'text', code:
+`plugins/sre-dashboard/
+├── package.json
+├── src/
+│   ├── index.ts                ← Exports públicos
+│   ├── plugin.ts               ← Declaração do plugin
+│   ├── routes.ts               ← Rotas do plugin
+│   └── components/
+│       ├── SreDashboardPage/
+│       │   ├── SreDashboardPage.tsx
+│       │   └── index.ts
+│       └── EntitySreCard/
+│           ├── EntitySreCard.tsx
+│           └── index.ts` },
+          { type:'step', num:3,
+            title: { pt:'Criar um Card para a EntityPage', en:'Create a Card for EntityPage' }
+          },
+          { type:'code', lang:'typescript', code:
+`// plugins/sre-dashboard/src/components/EntitySreCard/EntitySreCard.tsx
+import React from 'react';
+import { useEntity } from '@backstage/plugin-catalog-react';
+import { InfoCard, Progress } from '@backstage/core-components';
+import { useApi, configApiRef } from '@backstage/core-plugin-api';
+
+export const EntitySreCard = () => {
+  const { entity } = useEntity();
+  const config = useApi(configApiRef);
+  const [data, setData] = React.useState<any>(null);
+  const [loading, setLoading] = React.useState(true);
+
+  React.useEffect(() => {
+    const serviceName = entity.metadata.name;
+    const backendUrl = config.getString('backend.baseUrl');
+
+    fetch(\`\${backendUrl}/api/sre-dashboard/services/\${serviceName}/status\`)
+      .then(r => r.json())
+      .then(d => { setData(d); setLoading(false); })
+      .catch(() => setLoading(false));
+  }, [entity.metadata.name]);
+
+  if (loading) return <Progress />;
+
+  return (
+    <InfoCard title="SRE Status" subheader={entity.metadata.name}>
+      <div>SLO (30d): <strong>{data?.slo ?? 'N/A'}%</strong></div>
+      <div>Error Rate: <strong>{data?.errorRate ?? 'N/A'}%</strong></div>
+      <div>Last Deploy: <strong>{data?.lastDeploy ?? 'N/A'}</strong></div>
+    </InfoCard>
+  );
+};` },
+          { type:'step', num:4,
+            title: { pt:'Backend do plugin (API proxy)', en:'Plugin backend (API proxy)' }
+          },
+          { type:'code', lang:'typescript', code:
+`// plugins/sre-dashboard-backend/src/service/router.ts
+import { Router } from 'express';
+import { Logger } from 'winston';
+
+export function createRouter(options: { logger: Logger }): Router {
+  const router = Router();
+
+  router.get('/services/:name/status', async (req, res) => {
+    const { name } = req.params;
+
+    // Chama sua API interna / Prometheus / Datadog
+    const sloData = await fetch(
+      \`https://metrics.internal/api/slo?service=\${name}\`
+    ).then(r => r.json());
+
+    res.json({
+      slo: sloData.availability_30d,
+      errorRate: sloData.error_rate,
+      lastDeploy: sloData.last_deploy_at,
+    });
+  });
+
+  return router;
+}` },
+          { type:'callout', kind:'tip',
+            text: { pt:'Plugins com backend usam o padrão Router + createPlugin. O frontend faz chamadas para /api/<plugin-name>/* que são roteadas pelo backend do Backstage para o seu router.',
+                    en:'Plugins with a backend use the Router + createPlugin pattern. The frontend calls /api/<plugin-name>/* which are routed by the Backstage backend to your router.' }
+          }
+        ]
+      },
+
+      // ─── LESSON 8 ────────────────────────────────────────────────
+      {
+        title: { pt: 'Deploy em Produção', en: 'Production Deployment' },
+        subtitle: {
+          pt: 'Containerize, configure PostgreSQL, autenticação e faça deploy no Kubernetes.',
+          en: 'Containerize, configure PostgreSQL, authentication and deploy on Kubernetes.'
+        },
+        icon: '🚀', duration: '~40min',
+        tag: { pt: 'Avançado', en: 'Advanced' }, tagClass: 'advanced',
+        blocks: [
+          { type:'step', num:1,
+            title: { pt:'Dockerfile de produção', en:'Production Dockerfile' }
+          },
+          { type:'code', lang:'dockerfile', code:
+`# Dockerfile
+FROM node:18-bookworm-slim AS builder
+WORKDIR /app
+COPY . .
+RUN yarn install --frozen-lockfile
+RUN yarn tsc
+RUN yarn build:backend --config app-config.yaml
+
+FROM node:18-bookworm-slim
+WORKDIR /app
+ENV NODE_ENV production
+
+# Instalar dependências nativas
+RUN apt-get update && apt-get install -y --no-install-recommends \\
+    python3 g++ build-essential libsqlite3-dev && \\
+    rm -rf /var/lib/apt/lists/*
+
+COPY --from=builder /app/packages/backend/dist/bundle.tar.gz ./
+RUN tar xzf bundle.tar.gz && rm bundle.tar.gz
+RUN yarn install --production --frozen-lockfile
+
+CMD ["node", "packages/backend", "--config", "app-config.yaml"]` },
+          { type:'step', num:2,
+            title: { pt:'Configurar PostgreSQL', en:'Configure PostgreSQL' }
+          },
+          { type:'code', lang:'yaml', code:
+`# app-config.production.yaml
+backend:
+  database:
+    client: pg
+    connection:
+      host: \${POSTGRES_HOST}
+      port: \${POSTGRES_PORT}
+      user: \${POSTGRES_USER}
+      password: \${POSTGRES_PASSWORD}
+      database: backstage_plugin_catalog
+      ssl:
+        rejectUnauthorized: true` },
+          { type:'step', num:3,
+            title: { pt:'Configurar OAuth (GitHub)', en:'Configure OAuth (GitHub)' }
+          },
+          { type:'code', lang:'yaml', code:
+`# app-config.production.yaml
+auth:
+  environment: production
+  session:
+    secret: \${AUTH_SESSION_SECRET}
+  providers:
+    github:
+      production:
+        clientId: \${GITHUB_OAUTH_CLIENT_ID}
+        clientSecret: \${GITHUB_OAUTH_CLIENT_SECRET}
+        signIn:
+          resolvers:
+            - resolver: usernameMatchingUserEntityName` },
+          { type:'step', num:4,
+            title: { pt:'Helm Chart (Kubernetes)', en:'Helm Chart (Kubernetes)' }
+          },
+          { type:'code', lang:'bash', code:
+`# Usar o chart oficial
+helm repo add backstage https://backstage.github.io/charts
+helm repo update
+
+# Criar values.yaml customizado
+cat > values.yaml << 'EOF'
+backstage:
+  image:
+    registry: ghcr.io
+    repository: myorg/backstage
+    tag: "1.2.3"
+  appConfig:
+    app:
+      baseUrl: https://backstage.mycompany.com
+    backend:
+      baseUrl: https://backstage.mycompany.com
+      cors:
+        origin: https://backstage.mycompany.com
+
+postgresql:
+  enabled: true
+  auth:
+    password: changeme
+
+ingress:
+  enabled: true
+  className: nginx
+  annotations:
+    cert-manager.io/cluster-issuer: letsencrypt-prod
+  host: backstage.mycompany.com
+  tls:
+    - hosts: [backstage.mycompany.com]
+      secretName: backstage-tls
+EOF
+
+helm install backstage backstage/backstage -f values.yaml -n backstage --create-namespace` },
+          { type:'step', num:5,
+            title: { pt:'GitHub Actions — CI/CD completo', en:'GitHub Actions — Full CI/CD' }
+          },
+          { type:'code', lang:'yaml', code:
+`# .github/workflows/deploy.yml
+name: Build & Deploy Backstage
+on:
+  push:
+    branches: [main]
+
+jobs:
+  build-push:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build Docker image
+        run: docker build -t ghcr.io/myorg/backstage:\${{ github.sha }} .
+      - name: Push to GHCR
+        run: |
+          echo "\${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u \${{ github.actor }} --password-stdin
+          docker push ghcr.io/myorg/backstage:\${{ github.sha }}
+
+  deploy:
+    needs: build-push
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Deploy with Helm
+        uses: bitovi/github-actions-deploy-eks-helm@v1
+        with:
+          cluster-name: prod-cluster
+          chart-path: backstage/backstage
+          namespace: backstage
+          values: |
+            backstage.image.tag=\${{ github.sha }}` },
+          { type:'callout', kind:'warn',
+            text: { pt:'Nunca comite segredos no app-config.yaml. Use variáveis de ambiente (\${VAR}) e injete via Secret do Kubernetes ou Vault.',
+                    en:'Never commit secrets in app-config.yaml. Use environment variables (\${VAR}) and inject via Kubernetes Secret or Vault.' }
+          }
+        ]
+      }
+    ]);
+
+    return { lang, lessons, currentLesson, completedLessons, copiedIdx,
+             progressPct, goToLesson, nextLesson, prevLesson, finishTraining, copyCode };
+  }
+}).mount('#app');
+</script>
+</body>
+</html>
